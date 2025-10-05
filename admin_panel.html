@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Panel</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f9f9f9; margin: 0; padding: 20px; }
+        .header { background-color: #dc3545; color: white; padding: 15px; display: flex; justify-content: space-between; align-items: center; }
+        .header a { color: #fff; text-decoration: none; margin-left: 20px; }
+        .main-content { max-width: 1200px; margin: 20px auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px rgba(0, 0, 0, 0.1); }
+        h2 { color: #dc3545; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        th { background-color: #f2f2f2; }
+        .pending { color: orange; font-weight: bold; }
+        .accepted { color: green; font-weight: bold; }
+        .rejected { color: red; font-weight: bold; }
+        .action-btn { padding: 5px 10px; border: none; border-radius: 3px; cursor: pointer; margin-right: 5px; }
+        .accept-btn { background-color: #28a745; color: white; }
+        .reject-btn { background-color: #dc3545; color: white; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h2>Admin Dashboard</h2>
+        <div>
+            <a href="{{ url_for('dashboard') }}">Back to User Dashboard</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <h3>Pending and Completed Payments</h3>
+
+        {% if transactions %}
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>User</th>
+                    <th>TRX ID</th>
+                    <th>Sender Name</th>
+                    <th>Amount (PKR)</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for trx in transactions %}
+                <tr>
+                    <td>{{ trx.id }}</td>
+                    <td>{{ trx.username }}</td>
+                    <td>{{ trx.trx_id }}</td>
+                    <td>{{ trx.sender_name }}</td>
+                    <td>{{ "{:,.2f}".format(trx.amount) }}</td>
+                    <td class="{{ trx.status | lower }}">{{ trx.status }}</td>
+                    <td>
+                        {% if trx.status == 'Pending' %}
+                            <a href="{{ url_for('admin_action', trx_id=trx.id, action='accept') }}">
+                                <button class="action-btn accept-btn">Accept</button>
+                            </a>
+                            <a href="{{ url_for('admin_action', trx_id=trx.id, action='reject') }}">
+                                <button class="action-btn reject-btn">Reject</button>
+                            </a>
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p>No transactions found.</p>
+        {% endif %}
+    </div>
+</body>
+</html>

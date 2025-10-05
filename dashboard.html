@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f9f9f9; margin: 0; padding: 0; }
+        .header { background-color: #333; color: white; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; }
+        .header a { color: #ffc107; text-decoration: none; margin-left: 20px; }
+        .header a:hover { text-decoration: underline; }
+        .balance-info { font-size: 1.2em; font-weight: bold; }
+        .main-content { max-width: 900px; margin: 20px auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 0 15px rgba(0, 0, 0, 0.1); }
+        h3 { color: #555; border-bottom: 2px solid #eee; padding-bottom: 5px; margin-top: 25px; }
+        .item-card { border: 1px solid #ddd; padding: 15px; margin-bottom: 10px; border-radius: 4px; display: flex; justify-content: space-between; align-items: center; }
+        .item-card button { background-color: #28a745; color: white; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer; }
+        .payment-form input, .payment-form label { display: block; margin-top: 10px; }
+        .payment-form input { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+        .payment-form button { background-color: #007bff; color: white; border: none; padding: 10px 15px; margin-top: 20px; border-radius: 4px; cursor: pointer; }
+        .message { background-color: #d4edda; color: #155724; padding: 10px; border-radius: 4px; margin-bottom: 15px; text-align: center; }
+        .error { background-color: #f8d7da; color: #721c24; padding: 10px; border-radius: 4px; margin-bottom: 15px; text-align: center; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Welcome, {{ user.username }}!</h1>
+        <div>
+            <div class="balance-info">
+                Balance: {{ "{:,.2f}".format(user.balance) }} PKR
+            </div>
+            <a href="{{ url_for('logout') }}">Logout</a>
+            {% if user.id == 1 %}
+                <a href="{{ url_for('admin_panel') }}" style="color: #ff4500;">Admin Panel</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="main-content">
+        {% if request.args.get('message') %}
+            <div class="message">{{ request.args.get('message') }}</div>
+        {% endif %}
+        {% if request.args.get('error') %}
+            <div class="error">{{ request.args.get('error') }}</div>
+        {% endif %}
+
+        <h3>Available Items to Buy</h3>
+        {% for item in items %}
+            <div class="item-card">
+                <span>{{ item.name }} - {{ "{:,.2f}".format(item.price) }} PKR</span>
+                <button onclick="alert('This feature needs more backend code!')">Buy Now</button>
+            </div>
+        {% endfor %}
+
+        <h3>Add Balance (Deposit)</h3>
+        <p>Please follow the steps and submit the proof below:</p>
+        
+        <h4>Step 1: Send Payment</h4>
+        <p>Send the amount to:</p>
+        <p><strong>Payment Number:</strong> 03xx-xxxxxxx (JazzCash/EasyPaisa Example)</p>
+        <p><strong>Account Name:</strong> Apna Naam Yahan</p>
+
+        <h4>Step 2: Submit Proof</h4>
+        <form class="payment-form" action="{{ url_for('deposit') }}" method="POST">
+            <label for="trxId">Transaction ID (TRX ID):</label>
+            <input type="text" id="trxId" name="trxId" required placeholder="Enter the ID you received">
+            
+            <label for="senderName">Sender Name:</label>
+            <input type="text" id="senderName" name="senderName" required placeholder="Your name on the payment account">
+
+            <label for="amountSent">Amount Sent (PKR):</label>
+            <input type="number" id="amountSent" name="amountSent" required placeholder="e.g., 500" min="1">
+            
+            <button type="submit">Submit Payment Proof</button>
+        </form>
+    </div>
+</body>
+</html>
